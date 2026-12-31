@@ -90,7 +90,7 @@ const ART=[
 '<path d="M110 40h180v180H110z"/><path class="c" d="M135 75h130M135 100h90"/><path class="v" d="M135 190l45-55 30 35 25-25 30 45z"/>'];
 const tags=a=>a.map(t=>`<span class="tag">${t}</span>`).join("");
 skillList.innerHTML=Object.entries(SKILLS).map(([k,v])=>`<div><dt>${k}</dt><dd>${tags(v)}</dd></div>`).join("");
-const link=(url,label)=>url?`<a class="btn" href="${url}" target="_blank" rel="noopener">${label}</a>`:`<span class="btn" aria-disabled="true" style="opacity:.5;cursor:default">${label} link to add</span>`;
+const link=(url,label)=>url?`<a class="btn" href="${url}" target="_blank" rel="noopener">${label}</a>`:"";
 projectList.innerHTML=PROJECTS.map(p=>`<article class="project"><div class="art"><svg viewBox="0 0 400 260" role="img" aria-label="${p.name} illustration">${ART[p.art]}</svg></div><div><h3>${p.name}</h3><p class="mute">${p.text}</p><ul>${p.points.map(x=>`<li>${x}</li>`).join("")}</ul><p>${tags(p.tech)}</p><div class="row">${link(p.repo,"GitHub")}${p.demo?link(p.demo,"Live demo"):""}</div></div></article>`).join("");
 document.querySelectorAll("[data-link]").forEach(a=>{const k=a.dataset.link,v=ME[k];if(v){a.href=k=="email"?"mailto:"+v:v;if(k=="email")a.textContent=v}else{a.textContent+=" (to add)";a.style.opacity=.6}});
 if(ME.photo){photo.style.backgroundImage=`url("${ME.photo}")`;photo.textContent=""}
@@ -119,38 +119,6 @@ document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=async()=>{const [n
 try{if(window.claude&&window.claude.use){const d=await window.claude.use("downloads");if(!d)throw 0;await d.save({filename:name,data})}
 else{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=name;document.body.append(a);a.click();a.remove()}}
 catch{certStatus.textContent="The certificate was not downloaded. Please try again."}});
-</script>
-<script>
-// GitHub links: click "GitHub link to add", paste, then save index.html.
-const GIT={"VOX":"https://github.com/elayattianas14-spec/VOX.git","VaMoSGenAI":"https://github.com/elayattianas14-spec/VaMoSGenAI.git","WASL":"https://github.com/ilyass74/wasl-anapec.git"};
-(()=>{
-const ok=u=>/^https:\/\/github\.com\/[\w.-]+(\/[\w.-]+)?\/?$/.test(u),links={...GIT};
-const read=n=>{try{return localStorage.getItem("git:"+n)}catch{return null}};
-let bar,msg;
-function saveBar(){if(bar)return;bar=document.createElement("div");
-bar.style.cssText="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;text-align:right";
-bar.innerHTML='<p role="status" style="background:var(--panel);padding:4px 10px"></p><button type="button" class="btn main">Télécharger index.html</button>';
-document.body.append(bar);msg=bar.querySelector("p");
-bar.querySelector("button").onclick=async()=>{try{const r=await fetch(location.pathname);if(!r.ok)throw 0;
-const src=(await r.text()).replace(/const GIT=\{[^\n]*?\};/,()=>"const GIT="+JSON.stringify(links)+";");
-const d=document.createElement("a");d.href=URL.createObjectURL(new Blob([src],{type:"text/html"}));d.download="index.html";document.body.append(d);d.click();d.remove();msg.textContent="Remplacez index.html sur GitHub."}
-catch{msg.textContent="Le téléchargement fonctionne sur le site Vercel."}}}
-document.querySelectorAll("#projects .project h3, #projects dl dt").forEach(t=>{
-const name=t.textContent,box=t.tagName==="DT"?t.nextElementSibling:t.parentElement;
-box.querySelector(".row [aria-disabled]")?.remove();
-const wrap=document.createElement("div");wrap.className="row";wrap.style.marginTop="10px";box.append(wrap);
-const draft=read(name);if(draft&&ok(draft)){links[name]=draft;saveBar()}
-function view(){wrap.textContent="";const u=links[name];
-if(u&&ok(u)){const a=document.createElement("a");a.className="btn";a.textContent="GitHub";a.href=u;a.target="_blank";a.rel="noopener";wrap.append(a)}
-const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=u?"Modifier":"GitHub link to add";b.onclick=form;wrap.append(b)}
-function form(){wrap.textContent="";const i=document.createElement("input"),b=document.createElement("button");
-i.type="url";i.value=links[name]||"";i.placeholder="https://github.com/compte/depot";i.setAttribute("aria-label","Lien GitHub de "+name);
-b.type="button";b.className="btn main";b.textContent="Ajouter";
-const add=()=>{const u=i.value.trim();if(!ok(u)){i.value="";i.placeholder="Lien non valide : https://github.com/…";return}
-links[name]=u;try{localStorage.setItem("git:"+name,u)}catch{}saveBar();view()};
-b.onclick=add;i.onkeydown=e=>{if(e.key==="Enter")add()};wrap.append(i,b);i.focus()}
-view()});
-})();
 </script>
 </body>
 </html>
